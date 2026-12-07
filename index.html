@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Analytics AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: нақты, инженерлік, сабырлы — еңбек қауіпсіздігі журналы
+   IDEA: өндірістік ескерту белгісі мен оқиға карточкасы
+   PICTURE: жұмыс істейтін талдағыш, нәтижесі — түсі өзгеретін ескерту үшбұрышы
+   COLOUR and TYPE: сигнал сары алаң, қою графит, қызыл/қызғылт сары/жасыл деңгейлер; Rubik + Inter
+   LAYOUT: сары тақырып жолағы → талдағыш → принцип → ережелер → тест → шектеулер → код → автор */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#121314);--card:light-dark(#fff,#1c1e20);--ink:light-dark(#17191b,#eceae4);--mute:light-dark(#5b5f63,#a3a6a8);--line:light-dark(#e3e0d6,#2e3134);--y:#ffd21f;--yi:#17191b;--hi:light-dark(#d6311f,#ff6a55);--md:light-dark(#c46a00,#ffad3b);--lo:light-dark(#1f8a4c,#4fd08a);--soft:light-dark(#f3f0e6,#191b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:700}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 26px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,textarea,select{font:inherit}:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--y);color:var(--yi);position:relative}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;max-width:1240px;margin:0 auto;padding:14px max(5vw,16px) 0}
+.logo{display:flex;gap:10px;align-items:center;font:800 18px Rubik,sans-serif;margin-right:auto}
+.nav a{color:var(--yi);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+.nav a:hover{text-decoration:underline}
+.hero{max-width:1240px;margin:0 auto;padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(30px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:800}
+.hero p{margin:14px 0 0;font-size:17px;max-width:56ch}
+.meta{font-size:14px;line-height:1.7;border-left:3px solid var(--yi);padding-left:16px}
+.meta b{font-weight:600}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--yi) 0 14px,var(--y) 14px 28px)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="top">
+  <nav class="nav" aria-label="Негізгі мәзір">
+    <span class="logo"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path d="M14 1 27 25H1Z" fill="#17191b"/><path d="M14 9v8" stroke="#ffd21f" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="21" r="1.7" fill="#ffd21f"/></svg>Incident Analytics AI</span>
+    <a href="#demo">Талдағыш</a><a href="#how">Принцип</a><a href="#rules">Ережелер</a><a href="#tests">Тестілеу</a><a href="#limits">Шектеулер</a><a href="#code">Код</a><a href="#about">Жоба туралы</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <h1>Өндірістік оқиғаларды интеллектуалды талдау жүйесі</h1>
+      <p>Оқиғаның қысқаша сипаттамасын жазыңыз — жүйе оның санатын анықтап, тәуекел деңгейін бағалайды және алдын алу шарасын ұсынады.</p>
+    </div>
+    <div class="meta"><b>Орындаған:</b> Иманалиев Тамерлан<br><b>Оқу орны:</b> Жәңгір хан атындағы Батыс Қазақстан аграрлық-техникалық университеті<br><b>Орал, 2026</b></div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+label.l{display:block;font-weight:600;margin-bottom:8px}
+textarea{width:100%;min-height:150px;resize:vertical;padding:14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 22px;border-radius:10px;border:0;background:var(--yi);color:var(--y);font-weight:700;cursor:pointer}
+:root[data-theme=dark] .btn{background:var(--y);color:var(--yi)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--y);color:var(--yi)}}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.res{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.tri{width:150px;height:136px}
+.lvl{font:800 clamp(30px,4vw,44px)/1 Rubik,sans-serif;margin:4px 0 6px}
+.cat{font-size:18px;font-weight:600}
+.score{color:var(--mute);font-size:14px;margin-top:4px}
+.meter{display:grid;grid-template-columns:2fr 2fr 3fr;gap:4px;margin:18px 0 6px}
+.meter span{height:10px;border-radius:3px;background:var(--line);transition:background .35s}
+.mlab{display:grid;grid-template-columns:2fr 2fr 3fr;font-size:12px;color:var(--mute)}
+.why{margin:18px 0 0;padding:0;list-style:none;font-size:15px}
+.why li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.why li b{white-space:nowrap}
+.rec{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--soft);font-size:15px}
+.warn{margin-top:12px;font-size:14px;color:var(--hi);font-weight:600}
+.hist{margin-top:22px}
+.hist ol{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.hist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%}
+.tag{font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+@media(max-width:420px){.res{grid-template-columns:1fr}.tri{width:120px;height:110px}}
+</style>
+<section class="band" id="demo"><div class="wrap">
+  <h2>Оқиғаны талдау</h2>
+  <p class="lead">Оқу мақсатындағы ережеге негізделген прототип. Ол еңбек қауіпсіздігі маманының шешімін алмастырмайды.</p>
+  <div class="demo">
+    <form class="panel" id="f">
+      <label class="l" for="txt">Оқиға сипаттамасы</label>
+      <textarea id="txt">Электр сымының оқшаулауы бүлінген, кернеу бар.</textarea>
+      <div class="chips" id="chips" aria-label="Мысалдар"></div>
+      <div class="row"><button class="btn" type="submit">Талдау</button><button class="btn ghost" type="button" id="clr">Тазалау</button></div>
+      <div class="hist"><h3>Талданған оқиғалар журналы</h3><ol id="hist"></ol></div>
+    </form>
+    <div class="panel" aria-live="polite">
+      <div class="res">
+        <svg class="tri" viewBox="0 0 150 136" aria-hidden="true"><path id="triF" d="M75 6 146 130H4Z" fill="var(--line)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" style="transition:fill .35s"/><path d="M75 46v42" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/><circle cx="75" cy="108" r="7" fill="var(--ink)"/></svg>
+        <div><div class="score">Тәуекел деңгейі</div><div class="lvl" id="lvl">—</div><div class="cat" id="cat"></div><div class="score" id="sc"></div></div>
+      </div>
+      <div class="meter" aria-hidden="true"><span id="m0"></span><span id="m1"></span><span id="m2"></span></div>
+      <div class="mlab"><span>Төмен 0–1</span><span>Орташа 2–3</span><span>Жоғары 4+</span></div>
+      <ul class="why" id="why"></ul>
+      <div class="rec" id="rec"></div>
+      <div class="warn" id="warn"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.alt{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.step b{display:block;font:800 30px Rubik,sans-serif;color:var(--md);margin-bottom:6px}
+.step:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:12px;height:2px;background:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+.two ul{margin:8px 0 0;padding-left:20px}
+@media(max-width:960px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.step::after{display:none}}
+@media(max-width:600px){.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="how"><div class="wrap">
+  <h2>Жүйе қалай жұмыс істейді</h2>
+  <p class="lead">Кәсіпорындарда оқиғалар туралы ақпарат журналдар мен әртүрлі құжаттарда шашыраңқы сақталады, ал оны қолмен талдау көп уақыт алады. Жүйе сипаттаманы бірізді форматқа келтіріп, негізгі белгілер бойынша бастапқы талдау жасайды.</p>
+  <div class="steps">
+    <div class="step"><b>1</b>Пайдаланушы оқиға сипаттамасын енгізеді</div>
+    <div class="step"><b>2</b>Мәтін кіші әріпке ауыстырылып, кілт сөздер ізделеді</div>
+    <div class="step"><b>3</b>Табылған белгілер бойынша санат анықталады</div>
+    <div class="step"><b>4</b>Қауіптілік белгілеріне қарай ұпай есептеледі</div>
+    <div class="step"><b>5</b>Ұпай бойынша тәуекел деңгейі белгіленеді</div>
+    <div class="step"><b>6</b>Алдын алу шарасы ұсынылады</div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>Кіріс деректері</h3><ul><li>Оқиғаның қысқаша сипаттамасы</li><li>Оқиға түрі: қауіпті жағдай, қауіпті әрекет, жарақат, жабдық ақауы, өрт қаупі</li><li>Ықтимал салдар: жарақат, құлау, күйік, электр тогының әсері</li><li>Жеке қорғаныс құралдарының қолданылуы</li></ul></div>
+    <div class="panel"><h3>Нәтиже</h3><ul><li>Оқиғаның ықтимал санаты</li><li>Тәуекел деңгейі: төмен, орташа, жоғары</li><li>Шешімнің түсіндірмесі — қандай белгілер табылды</li><li>Қауіпті азайтуға арналған қысқа ұсыныс</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--soft)}
+td.n{text-align:right;font-weight:700;white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.kw{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="rules"><div class="wrap">
+  <h2>Тәуекелді бағалау ережелері</h2>
+  <p class="lead">Әр табылған қауіп белгісі бір рет есептеледі. Ұпай шектері — нақты өндірістік стандарт емес, прототиптің жұмысын көрсетуге арналған шартты мәндер.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Қауіп белгісі</th><th>Кілт сөздер</th><th>Ұпай</th></tr></thead><tbody id="rt"></tbody></table></div>
+  <p class="kw" style="margin-top:14px">0–1 ұпай — төмен, 2–3 ұпай — орташа, 4 және одан жоғары — жоғары тәуекел.</p>
+</div></section>
+
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:baseline;margin-bottom:20px}
+.big{font:800 clamp(40px,6vw,64px)/1 Rubik,sans-serif}
+.ok{color:var(--lo);font-weight:700;white-space:nowrap}.bad{color:var(--hi);font-weight:700;white-space:nowrap}
+</style>
+<section class="band alt" id="tests"><div class="wrap">
+  <h2>Жүйені тестілеу</h2>
+  <p class="lead">Бес демонстрациялық тест жағдайы. Төмендегі «Прототип нәтижесі» бағаны осы бетте жүйенің өзімен тірідей есептеледі.</p>
+  <div class="sum"><div class="big" id="acc">—</div><div class="kw" style="max-width:52ch">Бұл шағын, алдын ала дайындалған тест жиынына ғана қатысты көрсеткіш. Оны нақты өндірістегі жүйенің дәлдігі деп қабылдауға болмайды.</div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>№</th><th>Кіріс дерегі</th><th>Күтілетін нәтиже</th><th>Прототип нәтижесі</th><th>Сәйкестік</th></tr></thead><tbody id="tt"></tbody></table></div>
+</div></section>
+
+<style>
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:14px 0;border-top:1px solid var(--line)}
+.list b{display:block;margin-bottom:2px}
+@media(max-width:700px){.grid4{grid-template-columns:1fr}}
+</style>
+<section class="band" id="limits"><div class="wrap">
+  <h2>Шектеулер және жетілдіру</h2>
+  <p class="lead">Қауіпсіздік саласында ең маңыздысы — жалған теріс нәтиже, яғни шын мәнінде қауіпті жағдайды қауіпсіз деп көрсету. Сондықтан күмәнді жағдайлар маманға тексеруге жіберілуі керек.</p>
+  <div class="grid4">
+    <div><h3>Жүйенің шектеулері</h3><ul class="list">
+      <li><b>Кілт сөздерге тәуелділік</b>Сөздікке кірмеген сөздермен сипатталған қауіпті жүйе танымауы мүмкін.</li>
+      <li><b>Контексті толық түсінбеу</b>Қарапайым ережелер сөйлемнің толық мағынасын әрдайым ажырата алмайды.</li>
+      <li><b>Деректер көлемінің аздығы</b>Прототип нақты кәсіпорынның тексерілген деректерінде оқытылмаған.</li>
+      <li><b>Шартты ұпайлар</b>Ұпай шектері кәсіпорынның бекітілген әдістемесімен келісілмеген.</li></ul></div>
+    <div><h3>Жетілдіру жолдары</h3><ul class="list">
+      <li><b>Нақты деректер жиыны</b>Жеке мәліметтерден тазартылған, мамандар белгілеген оқиғалар жинау.</li>
+      <li><b>NLP / машиналық оқыту</b>Қазақ және орыс тілдерін түсінетін модельді тәуелсіз тест жиынында тексеру.</li>
+      <li><b>Адам бақылауы</b>Қауіпсіздік маманына нәтижені растау немесе түзету мүмкіндігін беру.</li>
+      <li><b>Қосымша өрістер мен есептер</b>Күні, орны, жабдық түрі, қайталану жиілігі; есеп пен диаграммалар.</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+.codebox{position:relative;background:#17191b;color:#eceae4;border-radius:14px;padding:20px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.codebox pre{margin:0}
+.copy{position:absolute;top:12px;right:12px;min-height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--y);color:#17191b;font-weight:700;cursor:pointer}
+</style>
+<section class="band alt" id="code"><div class="wrap">
+  <h2>Python прототип коды</h2>
+  <p class="lead">Сайттағы талдағыштың ережелерімен бірдей жұмыс істейтін нұсқа. Google Colab немесе кез келген Python 3 ортасында іске қосуға болады.</p>
+  <div class="codebox"><button class="copy" id="cp" type="button">Көшіру</button><pre><code id="py"></code></pre></div>
+</div></section>
+
+<style>
+.foot{background:var(--yi);color:#eceae4}
+.foot a{color:var(--y)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.foot p{margin:8px 0 0;color:#c9c7c0;max-width:62ch}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+</style>
+<div class="stripe"></div>
+<footer class="band foot" id="about"><div class="wrap fgrid">
+  <div><h2 style="color:var(--y)">Жоба туралы</h2>
+  <p>«Incident Analytics AI» — өндірістік оқиғаларды бастапқы деңгейде талдауға арналған оқу прототипі. Ол қауіпті жағдайларға назар аударуға көмектеседі, бірақ соңғы шешімді жауапты еңбек қауіпсіздігі маманы қабылдайды.</p></div>
+  <div><h3 style="color:var(--y)">Орындаған</h3><p>Иманалиев Тамерлан<br>Жәңгір хан атындағы Батыс Қазақстан аграрлық-техникалық университеті, Орал, 2026</p>
+  <p style="font-size:14px">Әдебиеттер: ҚР Еңбек кодексі (2015, № 414-V); ҚР «Азаматтық қорғау туралы» Заңы (2014, № 188-V); <a href="https://docs.python.org/3/">Python ресми құжаттамасы</a>.</p></div>
+</div></footer>
+
+<script>
+{
+const IND=[
+ {id:'fire',t:'Өрт немесе түтін белгісі',p:3,k:['өрт','түтін','жалын','жанып']},
+ {id:'elec',t:'Электр кернеуі',p:3,k:['кернеу','тоқ соғ','ток соғ','жалаңаш сым']},
+ {id:'inj',t:'Жарақат немесе күйік',p:3,k:['жарақат','күйік','күйіп']},
+ {id:'dmg',t:'Жабдықтың ақауы не зақымы',p:2,k:['ақау','діріл','бүлін','зақым','қалыптан тыс','сынған']},
+ {id:'fall',t:'Құлау қаупі',p:2,k:['тайғақ','құлау','құлап','биіктік']},
+ {id:'zone',t:'Қауіпті аймақ',p:2,k:['қауіпті аймақ']},
+ {id:'ppe',t:'Жеке қорғаныс құралы жоқ',p:1,k:['каскасыз','қорғаныс құралы жоқ','қолғапсыз','белдіксіз']},
+ {id:'alarm',t:'Дабыл іске қосылған',p:1,k:['дабыл']}];
+const CAT=[
+ ['Өрт қаупі',['өрт','түтін','жалын'],'Өрт қауіпсіздігі тәртібін орындап, жауапты маманға дереу хабарлау.'],
+ ['Электр қаупі',['электр','кернеу','тоқ соғ','сым'],'Қауіпті аймаққа жақындамау, жабдықты қауіпсіз ажыратуды маманға тапсыру.'],
+ ['Құлау қаупі',['құлау','құлап','тайғақ','биіктік','тайып'],'Өту жолын қауіпсіздендіріп, тайғақ жерді белгілеу және тазалау.'],
+ ['Жабдық ақауы',['станок','діріл','ақау','қалыптан тыс','жабдық'],'Жабдықты қауіпсіз тоқтатып, техникалық маманға тексерту.'],
+ ['Қауіпті әрекет',['каскасыз','қорғаныс құралы жоқ','қауіпті аймақ','қолғапсыз'],'Жұмысты қауіпсіз ұйымдастырып, қажетті жеке қорғаныс құралдарын қолдану.']];
+const LV={hi:['ЖОҒАРЫ','var(--hi)'],md:['ОРТАША','var(--md)'],lo:['ТӨМЕН','var(--lo)']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function analyze(d){
+ const t=d.toLowerCase();
+ const c=CAT.find(([,k])=>k.some(w=>t.includes(w)));
+ const hits=IND.filter(i=>i.k.some(w=>t.includes(w)));
+ const score=hits.reduce((a,i)=>a+i.p,0);
+ const lv=score>=4?'hi':score>=2?'md':'lo';
+ return{cat:c?c[0]:'Басқа / анықталмаған оқиға',rec:c?c[2]:'Оқиғаны жауапты еңбек қауіпсіздігі маманына тексерту.',hits,score,lv,unsure:!c||score===0};
+}
+const TESTS=[
+ ['Жұмыс аймағында еден тайғақ, қызметкер тайып кетуі мүмкін.','Құлау қаупі','md'],
+ ['Электр сымының оқшаулауы бүлінген, кернеу бар.','Электр қаупі','hi'],
+ ['Қызметкер каскасыз қауіпті аймақта жұмыс істеп жүр.','Қауіпті әрекет','md'],
+ ['Станоктан қалыптан тыс дыбыс шығып, діріл байқалды.','Жабдық ақауы','md'],
+ ['Жұмыс орнында өрт дабылы іске қосылды, түтін байқалады.','Өрт қаупі','hi']];
+const $=id=>document.getElementById(id);
+const pill=lv=>`<span class="pill" style="background:${LV[lv][1]}">${LV[lv][0]}</span>`;
+let hist=[];try{hist=JSON.parse(localStorage.getItem('iaai-h')||'[]')}catch(e){}
+function show(d,save){
+ if(!d.trim()){$('lvl').textContent='—';$('cat').textContent='Сипаттама енгізіңіз';$('sc').textContent='';$('why').innerHTML='';$('rec').textContent='';$('warn').textContent='';$('triF').setAttribute('fill','var(--line)');[0,1,2].forEach(i=>$('m'+i).style.background='');return}
+ const r=analyze(d),col=LV[r.lv][1];
+ $('lvl').textContent=LV[r.lv][0];$('lvl').style.color=col;$('triF').setAttribute('fill',col);
+ $('cat').textContent=r.cat;$('sc').textContent='Тәуекел ұпайы: '+r.score;
+ [0,1,2].forEach(i=>$('m'+i).style.background=i<=({lo:0,md:1,hi:2})[r.lv]?col:'');
+ $('why').innerHTML=r.hits.length?r.hits.map(h=>`<li><span>${esc(h.t)}</span><b>+${h.p}</b></li>`).join(''):'<li><span>Қауіп белгілері табылмады</span><b>0</b></li>';
+ $('rec').innerHTML='<b>Ұсыныс:</b> '+esc(r.rec);
+ $('warn').textContent=r.unsure?'Нәтиже сенімсіз — оқиғаны еңбек қауіпсіздігі маманы тексеруі керек.':'';
+ if(save){hist=[{d:d.trim().slice(0,120),c:r.cat,lv:r.lv},...hist.filter(h=>h.d!==d.trim().slice(0,120))].slice(0,6);try{localStorage.setItem('iaai-h',JSON.stringify(hist))}catch(e){}drawHist()}
+}
+function drawHist(){$('hist').innerHTML=hist.length?hist.map((h,i)=>`<li><span class="dot" style="background:${LV[h.lv][1]}"></span><span>${esc(h.d)}</span><span class="tag" style="color:${LV[h.lv][1]}">${LV[h.lv][0]}</span></li>`).join(''):'<li style="display:block;color:var(--mute)">Әзірге бос. Талданған оқиғалар осында сақталады.</li>'}
+$('chips').innerHTML=TESTS.map((t,i)=>`<button type="button" class="chip" data-i="${i}">${esc(t[1])}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('txt').value=TESTS[b.dataset.i][0];show($('txt').value,true)});
+$('f').addEventListener('submit',e=>{e.preventDefault();show($('txt').value,true)});
+$('txt').addEventListener('input',()=>show($('txt').value,false));
+$('clr').addEventListener('click',()=>{$('txt').value='';show('',false);$('txt').focus()});
+$('rt').innerHTML=IND.map(i=>`<tr><td>${esc(i.t)}</td><td class="kw">${i.k.map(esc).join(', ')}</td><td class="n">+${i.p}</td></tr>`).join('');
+let ok=0;
+$('tt').innerHTML=TESTS.map((t,i)=>{const r=analyze(t[0]),m=r.cat===t[1]&&r.lv===t[2];ok+=m;return`<tr><td>${i+1}</td><td>${esc(t[0])}</td><td>${esc(t[1])} ${pill(t[2])}</td><td>${esc(r.cat)} ${pill(r.lv)} <span class="kw">(${r.score} ұпай)</span></td><td class="${m?'ok':'bad'}">${m?'Сәйкес':'Сәйкес емес'}</td></tr>`}).join('');
+$('acc').textContent=ok+' / '+TESTS.length;
+const PY=`INDICATORS = [
+    ("Өрт немесе түтін белгісі", 3, ["өрт", "түтін", "жалын", "жанып"]),
+    ("Электр кернеуі", 3, ["кернеу", "тоқ соғ", "ток соғ", "жалаңаш сым"]),
+    ("Жарақат немесе күйік", 3, ["жарақат", "күйік", "күйіп"]),
+    ("Жабдықтың ақауы не зақымы", 2, ["ақау", "діріл", "бүлін", "зақым", "қалыптан тыс", "сынған"]),
+    ("Құлау қаупі", 2, ["тайғақ", "құлау", "құлап", "биіктік"]),
+    ("Қауіпті аймақ", 2, ["қауіпті аймақ"]),
+    ("Жеке қорғаныс құралы жоқ", 1, ["каскасыз", "қорғаныс құралы жоқ", "қолғапсыз", "белдіксіз"]),
+    ("Дабыл іске қосылған", 1, ["дабыл"]),
+]
+
+CATEGORIES = [
+    ("Өрт қаупі", ["өрт", "түтін", "жалын"],
+     "Өрт қауіпсіздігі тәртібін орындап, жауапты маманға дереу хабарлау."),
+    ("Электр қаупі", ["электр", "кернеу", "тоқ соғ", "сым"],
+     "Қауіпті аймаққа жақындамау, жабдықты қауіпсіз ажыратуды маманға тапсыру."),
+    ("Құлау қаупі", ["құлау", "құлап", "тайғақ", "биіктік", "тайып"],
+     "Өту жолын қауіпсіздендіріп, тайғақ жерді белгілеу және тазалау."),
+    ("Жабдық ақауы", ["станок", "діріл", "ақау", "қалыптан тыс", "жабдық"],
+     "Жабдықты қауіпсіз тоқтатып, техникалық маманға тексерту."),
+    ("Қауіпті әрекет", ["каскасыз", "қорғаныс құралы жоқ", "қауіпті аймақ", "қолғапсыз"],
+     "Жұмысты қауіпсіз ұйымдастырып, қажетті жеке қорғаныс құралдарын қолдану."),
+]
+
+
+def analyze_incident(description):
+    text = description.lower()
+    category, rec = "Басқа / анықталмаған оқиға", "Оқиғаны жауапты еңбек қауіпсіздігі маманына тексерту."
+    for name, keywords, advice in CATEGORIES:
+        if any(w in text for w in keywords):
+            category, rec = name, advice
+            break
+    # Әр белгі бір рет есептеледі (оқу мақсатындағы шартты ұпайлар)
+    hits = [(n, p) for n, p, kw in INDICATORS if any(w in text for w in kw)]
+    score = sum(p for _, p in hits)
+    risk = "ЖОҒАРЫ" if score >= 4 else "ОРТАША" if score >= 2 else "ТӨМЕН"
+    return category, risk, score, hits, rec
+
+
+if __name__ == "__main__":
+    incident = input("Оқиғаны сипаттаңыз: ")
+    category, risk, score, hits, rec = analyze_incident(incident)
+    print("Оқиға санаты:", category)
+    print("Тәуекел деңгейі:", risk, f"({score} ұпай)")
+    for name, points in hits:
+        print(f"  + {points}  {name}")
+    print("Ұсыныс:", rec)
+    if score == 0 or category.startswith("Басқа"):
+        print("Ескерту: нәтиже сенімсіз, маманға тексерту қажет.")`;
+$('py').textContent=PY;
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(PY);$('cp').textContent='Көшірілді'}catch(e){$('cp').textContent='Қолмен көшіріңіз'}setTimeout(()=>$('cp').textContent='Көшіру',1800)});
+drawHist();show($('txt').value,false);
+}
+</script>
+</body>
+</html>
